@@ -100,7 +100,7 @@ jobs:
           steps.versionary.outputs.release_ready == 'true' ||
           (github.event_name == 'workflow_dispatch' && inputs.retry-registration &&
            steps.versionary.outputs.action == 'release-waiting')
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RELEASE_TARGETS: ${{ steps.versionary.outputs.release_targets }}
           RETRY_REGISTRATION: ${{ inputs.retry-registration || false }}

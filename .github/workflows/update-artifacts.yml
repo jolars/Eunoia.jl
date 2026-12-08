@@ -68,7 +68,7 @@ jobs:
 
       - name: Close superseded artifact pull requests
         if: steps.pr.outputs.pull-request-number != '' && steps.pr.outputs.pull-request-operation != 'closed'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
           RELEASE_TAG: ${{ steps.tag.outputs.tag }}
