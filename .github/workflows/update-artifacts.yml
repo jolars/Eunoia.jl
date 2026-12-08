@@ -46,7 +46,7 @@ jobs:
 
       - name: Open pull request
         id: pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           # A PAT / GitHub App token, NOT the default GITHUB_TOKEN, so the opened
           # PR triggers CI.yml. Fine-grained PAT on this repo with
