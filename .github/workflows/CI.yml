@@ -92,7 +92,7 @@ jobs:
           fetch-tags: true
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
       - id: versionary
-        uses: jolars/versionary@v1.8.0
+        uses: jolars/versionary@v1
         with:
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
       - name: Request Julia registration
