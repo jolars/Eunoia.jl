@@ -1,22 +1,4 @@
 using Test
-
-# The native library must be locatable before `using Eunoia`. This repo has no
-# Cargo workspace (the `eunoia-capi` source lives in jolars/eunoia), so the
-# library cannot be built from here: either point EUNOIA_CAPI_LIB at a locally
-# built `libeunoia_capi` (in a checkout of jolars/eunoia: `cargo build -p
-# eunoia-capi --release`), or provide an `Artifacts.toml` (see
-# `gen/generate_artifacts.jl`) so the binary is fetched lazily.
-if !haskey(ENV, "EUNOIA_CAPI_LIB") && !isfile(joinpath(@__DIR__, "..", "Artifacts.toml"))
-    error(
-        """
-          No eunoia native library available for the test run.
-
-          Set ENV["EUNOIA_CAPI_LIB"] to a locally built libeunoia_capi, or add
-          an Artifacts.toml. See the "Local development" section of the README.
-          """,
-    )
-end
-
 using Eunoia
 
 @testset "Eunoia" begin

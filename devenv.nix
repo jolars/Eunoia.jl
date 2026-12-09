@@ -22,8 +22,6 @@
       package = (
         pkgs.julia-bin.withPackages [
           "Aqua"
-          "Artifacts"
-          "ArtifactUtils"
           "Documenter"
           "GeometryBasics"
           "DocumenterTools"

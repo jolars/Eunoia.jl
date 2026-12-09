@@ -10,14 +10,12 @@ for
 package to the R ([eulerr](https://github.com/jolars/eulerr)) and Python
 ([eunoia-py](https://github.com/jolars/eunoia-py)) bindings.
 
-The fitting engine ships as a native library reached through a small C ABI; its
-binaries are delivered as a lazily-downloaded Julia artifact, so installing the
-package needs no Rust toolchain.
+The package installs the prebuilt fitting engine through `Eunoia_jll`, so
+you can use Eunoia without a Rust toolchain.
 
 ## Installation
 
-Eunoia is registered in the General registry, so install it with the Julia
-package manager:
+Eunoia requires Julia 1.12 or later. Install it from the General registry:
 
 ```julia
 using Pkg

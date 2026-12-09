@@ -31,7 +31,6 @@ library" below).
   | `src/parse.jl`              | Input parsing (membership lists, inclusive↔exclusive, venn forms).                 |
   | `src/types.jl`              | Typed result model (`EulerFit`/`VennFit`, shapes, `LabelPlacement`) + `Base.show`. |
   | `ext/EunoiaMakieExt.jl`     | Makie rendering extension (recipe + `eunoiaplot`). Weakdep-triggered.              |
-  | `gen/generate_artifacts.jl` | Regenerates `Artifacts.toml` from a `v*` release in jolars/eunoia.                 |
   | `test/`                     | `runtests.jl` (default), `aqua.jl`, and `test/makie/` (opt-in env).                |
   | `docs/`                     | Documenter.jl site.                                                                |
 
@@ -44,9 +43,7 @@ At load time `src/Eunoia.jl` resolves the cdylib in this order:
 
 1. `ENV["EUNOIA_CAPI_LIB"]` — an explicit path to a locally built
    `libeunoia_capi.{so,dylib}` / `eunoia_capi.dll`. **This is the dev path.**
-2. The `eunoia` artifact in `Artifacts.toml` (lazily downloaded on first use;
-   this is what end users get). No `Artifacts.toml` is committed until a binary
-   release exists.
+2. The prebuilt `libeunoia_capi` provided by `Eunoia_jll` in the General registry.
 
 Because the capi source is in another repo, local development means building it
 there and pointing this package at it:
@@ -57,54 +54,45 @@ cargo build -p eunoia-capi --release
 export EUNOIA_CAPI_LIB="$PWD/target/release/libeunoia_capi.so"  # .dylib on macOS
 ```
 
-`EUNOIA_CAPI_LIB` always wins over the artifact, so it is also how you test a
+`EUNOIA_CAPI_LIB` takes precedence over the JLL library, so it is also how you test a
 local Rust ABI change against the Julia surface.
 
 ## Commands
 
 ```sh
-make test    # Pkg.test() in the package env (needs EUNOIA_CAPI_LIB set)
-make docs    # build the Documenter site locally
+task test    # Pkg.test() in the package environment
+task docs    # build the Documenter site locally
 ```
 
-- **Run the test suite:** `julia --project=. -e 'using Pkg; Pkg.test()'` with
-  `EUNOIA_CAPI_LIB` set. The default run is light: core API + `Aqua`.
+- **Run the test suite:** `julia --project=. -e 'using Pkg; Pkg.test()'`.
+  The default run covers the core API and `Aqua`.
 - **Makie extension tests** are opt-in (heavy precompile) and live in the
   dedicated `test/makie/` environment. Run them with `EUNOIA_TEST_MAKIE=true`;
   `runtests.jl` activates `test/makie` and renders headlessly with CairoMakie (a
   software backend, so no display is needed).
-- CI (`.github/workflows/CI.yml`) builds `eunoia-capi` from jolars/eunoia via
-  the `.github/actions/build-capi` composite action and exports
-  `EUNOIA_CAPI_LIB`, then runs the matrix (Julia LTS + stable × Linux/macOS/
-  Windows), the Makie job, and the docs deploy.
+- CI (`.github/workflows/CI.yml`) uses the registered `Eunoia_jll` binaries
+  for the test matrix (Julia 1.12 and current stable on Linux, macOS, and
+  Windows), the Makie tests, and the docs build.
 
-## Releasing & registration (the two-repo dance)
+## Releasing and registration
 
-The capi binaries and the Julia package version separately, and the binary
-release is in the *other* repo. To cut a release:
+The Rust library, its JLL wrapper, and this Julia package release separately.
+To update the native library here:
 
-1. **In jolars/eunoia:** cut a normal crate release (versionary `v*` tag). The
-   `julia-artifacts` workflow triggers on that tag, cross-compiles
-   `libeunoia_capi-<triplet>.tar.gz` for every platform, and attaches them to
-   the same GitHub release — no extra step. (To rebuild/attach binaries to an
-   existing release out of band, run `julia-artifacts` manually with its
-   `release_tag` input.)
+1. Release the Rust library in jolars/eunoia and update the
+   [Eunoia recipe in Yggdrasil](https://github.com/JuliaPackaging/Yggdrasil/tree/master/E/Eunoia).
+   Yggdrasil builds and registers the new `Eunoia_jll` version in General.
 
-2. **Here:** regenerate and commit the artifact hashes, pointing at that release
-   tag:
-   ```sh
-   julia -e 'import Pkg; Pkg.add("ArtifactUtils")'
-   julia --project=. gen/generate_artifacts.jl v<version>
-   ```
+2. Update the `Eunoia_jll` compatibility bound in `Project.toml` when Eunoia.jl
+   requires the new binary version.
 
-3. Merge the package changes using Conventional Commits. Versionary opens a
-   release PR that updates `Project.toml` and `CHANGELOG.md`; the Julia version
-   remains independent of the Rust crate's version. Review and merge that PR.
+To release Eunoia.jl, merge the package changes using Conventional Commits.
+Versionary opens a release PR that updates `Project.toml` and `CHANGELOG.md`.
+Review and merge that PR.
 
-4. After CI passes, the workflow requests Registrator registration on the exact
-   release commit with the reviewed changelog. Once the registry accepts it,
-   TagBot creates the tag and GitHub release. End users `add Eunoia` and fetch
-   the right binary lazily, without a Rust toolchain.
+After CI passes, the workflow requests Registrator registration on the exact
+release commit with the reviewed changelog. Once the registry accepts it,
+TagBot creates the tag and GitHub release.
 
 Versionary uses `release-mode: external`, so it waits for TagBot instead of
 creating tags. To retry a registration request, manually run CI on `main` with

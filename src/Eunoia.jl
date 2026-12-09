@@ -16,17 +16,12 @@ At load time the shared library is resolved in this order:
    `libeunoia_capi`. Set this during development:
    `cargo build -p eunoia-capi --release` then point at
    `target/release/libeunoia_capi.{so,dylib}`.
-2. The bundled `eunoia` artifact declared in `Artifacts.toml` (downloaded
-   lazily on first use; populated by `gen/generate_artifacts.jl` from a GitHub
-   release).
-
-If neither is available a descriptive error is raised.
+2. The prebuilt library provided by `Eunoia_jll`.
 """
 module Eunoia
 
-import Artifacts
+import Eunoia_jll
 import Libdl
-import Pkg
 using JSON3
 using Printf
 
@@ -51,45 +46,18 @@ const _place_glyph_boxes = Ref{Ptr{Cvoid}}(C_NULL)
 const _version = Ref{Ptr{Cvoid}}(C_NULL)
 const _free = Ref{Ptr{Cvoid}}(C_NULL)
 
-"""Find a `libeunoia_capi.<dlext>` (or `eunoia_capi.dll`) under `dir`."""
-function _find_lib(dir::AbstractString)
-    ext = "." * Libdl.dlext
-    for (root, _, files) in walkdir(dir)
-        for f in files
-            if (startswith(f, "libeunoia_capi") || startswith(f, "eunoia_capi")) &&
-                    endswith(f, ext)
-                return joinpath(root, f)
-            end
-        end
-    end
-    error("no eunoia_capi$ext found under $dir")
-end
-
-"""Resolve the shared-library path: env override first, then the artifact."""
+"""Resolve the shared-library path, preferring the local override."""
 function _locate_library()
     override = get(ENV, "EUNOIA_CAPI_LIB", "")
     isempty(override) || return override
 
-    toml = Artifacts.find_artifacts_toml(@__DIR__)
-    if toml !== nothing
-        meta = Artifacts.artifact_meta("eunoia", toml)
-        if meta !== nothing
-            hash = Base.SHA1(meta["git-tree-sha1"])
-            Artifacts.artifact_exists(hash) ||
-                Pkg.Artifacts.ensure_artifact_installed("eunoia", toml)
-            return _find_lib(Artifacts.artifact_path(hash))
-        end
-    end
-
-    error(
+    Eunoia_jll.is_available() || error(
         """
-          Could not locate the eunoia native library.
-
-          Either set ENV["EUNOIA_CAPI_LIB"] to a locally built
-          libeunoia_capi (run `cargo build -p eunoia-capi --release`), or
-          populate Artifacts.toml via gen/generate_artifacts.jl.
-          """,
+        Eunoia_jll has no prebuilt library for this platform.
+        Set ENV["EUNOIA_CAPI_LIB"] to the path of a locally built libeunoia_capi.
+        """,
     )
+    return Eunoia_jll.get_libeunoia_capi_path()
 end
 
 function __init__()

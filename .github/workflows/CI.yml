@@ -24,12 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["1.10", "1"] # LTS + current stable
+        version: ["1.12", "1"] # minimum supported + current stable
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
-      - name: Build eunoia-capi
-        uses: ./.github/actions/build-capi
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
@@ -42,8 +40,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build eunoia-capi
-        uses: ./.github/actions/build-capi
       - uses: julia-actions/setup-julia@v2
         with:
           version: "1"
@@ -64,8 +60,6 @@ jobs:
       statuses: write
     steps:
       - uses: actions/checkout@v7
-      - name: Build eunoia-capi
-        uses: ./.github/actions/build-capi
       - uses: julia-actions/setup-julia@v2
         with:
           version: "1"

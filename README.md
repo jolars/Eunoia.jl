@@ -13,6 +13,8 @@ match a set of input quantities as closely as possible.
 
 ## Installation
 
+Eunoia requires Julia 1.12 or later.
+
 Install Eunoia and a [Makie](https://makie.org/) backend with the Julia package
 manager. Here we use CairoMakie to draw the diagrams:
 
