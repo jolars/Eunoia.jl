@@ -91,13 +91,13 @@ To release Eunoia.jl, merge the package changes using Conventional Commits.
 Versionary opens a release PR that updates `Project.toml` and `CHANGELOG.md`.
 Review and merge that PR.
 
-After CI passes, the workflow requests Registrator registration on the exact
-release commit with the reviewed changelog. Once the registry accepts it, TagBot
-creates the tag and GitHub release.
+After CI passes on `main`, the Versionary workflow comments on the release
+commit with `@JuliaRegistrator register` and the reviewed notes. After General
+accepts the registration, TagBot runs in tag-only mode. Versionary uses
+`release-mode: external` to wait for that tag.
 
-Versionary uses `release-mode: external`, so it waits for TagBot instead of
-creating tags. To retry a registration request, manually run CI on `main` with
-`retry-registration` enabled. It preserves the pending release commit.
+To retry a registration request, run the Versionary workflow on `main` with
+`retry-registration` enabled. It uses the saved release commit.
 
 ## Conventions
 
