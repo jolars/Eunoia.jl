@@ -93,7 +93,8 @@ Review and merge that PR.
 
 After CI passes on `main`, the Versionary workflow comments on the release
 commit with `@JuliaRegistrator register` and the reviewed notes. After General
-accepts the registration, TagBot runs in tag-only mode. Versionary uses
+accepts the registration, TagBot creates the tag and publishes the GitHub
+release with the reviewed notes. Versionary uses
 `release-mode: external` to wait for that tag.
 
 To retry a registration request, run the Versionary workflow on `main` with
