@@ -1,7 +1,7 @@
 name = "Eunoia"
 uuid = "7d9f3c1e-5a2b-4c6d-9e8f-1a2b3c4d5e6f"
 authors = ["Johan Larsson <johan@jolars.co> and contributors"]
-version = "1.0.1"
+version = "2.0.0"
 
 [deps]
 Eunoia_jll = "3d5e4794-7b63-50c0-acac-52a3beafc29f"
