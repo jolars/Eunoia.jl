@@ -25,14 +25,14 @@ library" below).
 
 ## Repository layout
 
-  | Path                        | Contents                                                                           |
-  | --------------------------- | ---------------------------------------------------------------------------------- |
-  | `src/Eunoia.jl`             | Module entry: library loading (`dlopen`), `euler`/`venn`/`version`/`place_labels`. |
-  | `src/parse.jl`              | Input parsing (membership lists, inclusive↔exclusive, venn forms).                 |
-  | `src/types.jl`              | Typed result model (`EulerFit`/`VennFit`, shapes, `LabelPlacement`) + `Base.show`. |
-  | `ext/EunoiaMakieExt.jl`     | Makie rendering extension (recipe + `eunoiaplot`). Weakdep-triggered.              |
-  | `test/`                     | `runtests.jl` (default), `aqua.jl`, and `test/makie/` (opt-in env).                |
-  | `docs/`                     | Documenter.jl site.                                                                |
+  | Path                    | Contents                                                                           |
+  | ----------------------- | ---------------------------------------------------------------------------------- |
+  | `src/Eunoia.jl`         | Module entry: library loading (`dlopen`), `euler`/`venn`/`version`/`place_labels`. |
+  | `src/parse.jl`          | Input parsing (membership lists, inclusive↔exclusive, venn forms).                 |
+  | `src/types.jl`          | Typed result model (`EulerFit`/`VennFit`, shapes, `LabelPlacement`) + `Base.show`. |
+  | `ext/EunoiaMakieExt.jl` | Makie rendering extension (recipe + `eunoiaplot`). Weakdep-triggered.              |
+  | `test/`                 | `runtests.jl` (default), `aqua.jl`, and `test/makie/` (opt-in env).                |
+  | `docs/`                 | Documenter.jl site.                                                                |
 
 Source uses 4-space indentation. Package name is `Eunoia` (UpperCamelCase); the
 module, `src/Eunoia.jl`, and `Project.toml`'s `name` must all agree.
@@ -43,7 +43,8 @@ At load time `src/Eunoia.jl` resolves the cdylib in this order:
 
 1. `ENV["EUNOIA_CAPI_LIB"]` — an explicit path to a locally built
    `libeunoia_capi.{so,dylib}` / `eunoia_capi.dll`. **This is the dev path.**
-2. The prebuilt `libeunoia_capi` provided by `Eunoia_jll` in the General registry.
+2. The prebuilt `libeunoia_capi` provided by `Eunoia_jll` in the General
+   registry.
 
 Because the capi source is in another repo, local development means building it
 there and pointing this package at it:
@@ -54,8 +55,8 @@ cargo build -p eunoia-capi --release
 export EUNOIA_CAPI_LIB="$PWD/target/release/libeunoia_capi.so"  # .dylib on macOS
 ```
 
-`EUNOIA_CAPI_LIB` takes precedence over the JLL library, so it is also how you test a
-local Rust ABI change against the Julia surface.
+`EUNOIA_CAPI_LIB` takes precedence over the JLL library, so it is also how you
+test a local Rust ABI change against the Julia surface.
 
 ## Commands
 
@@ -64,23 +65,23 @@ task test    # Pkg.test() in the package environment
 task docs    # build the Documenter site locally
 ```
 
-- **Run the test suite:** `julia --project=. -e 'using Pkg; Pkg.test()'`.
-  The default run covers the core API and `Aqua`.
+- **Run the test suite:** `julia --project=. -e 'using Pkg; Pkg.test()'`. The
+  default run covers the core API and `Aqua`.
 - **Makie extension tests** are opt-in (heavy precompile) and live in the
   dedicated `test/makie/` environment. Run them with `EUNOIA_TEST_MAKIE=true`;
   `runtests.jl` activates `test/makie` and renders headlessly with CairoMakie (a
   software backend, so no display is needed).
-- CI (`.github/workflows/CI.yml`) uses the registered `Eunoia_jll` binaries
-  for the test matrix (Julia 1.12 and current stable on Linux, macOS, and
-  Windows), the Makie tests, and the docs build.
+- CI (`.github/workflows/CI.yml`) uses the registered `Eunoia_jll` binaries for
+  the test matrix (Julia 1.12 and current stable on Linux, macOS, and Windows),
+  the Makie tests, and the docs build.
 
 ## Releasing and registration
 
-The Rust library, its JLL wrapper, and this Julia package release separately.
-To update the native library here:
+The Rust library, its JLL wrapper, and this Julia package release separately. To
+update the native library here:
 
-1. Release the Rust library in jolars/eunoia and update the
-   [Eunoia recipe in Yggdrasil](https://github.com/JuliaPackaging/Yggdrasil/tree/master/E/Eunoia).
+1. Release the Rust library in jolars/eunoia and update the [Eunoia recipe in
+   Yggdrasil](https://github.com/JuliaPackaging/Yggdrasil/tree/master/E/Eunoia).
    Yggdrasil builds and registers the new `Eunoia_jll` version in General.
 
 2. Update the `Eunoia_jll` compatibility bound in `Project.toml` when Eunoia.jl
@@ -91,8 +92,8 @@ Versionary opens a release PR that updates `Project.toml` and `CHANGELOG.md`.
 Review and merge that PR.
 
 After CI passes, the workflow requests Registrator registration on the exact
-release commit with the reviewed changelog. Once the registry accepts it,
-TagBot creates the tag and GitHub release.
+release commit with the reviewed changelog. Once the registry accepts it, TagBot
+creates the tag and GitHub release.
 
 Versionary uses `release-mode: external`, so it waits for TagBot instead of
 creating tags. To retry a registration request, manually run CI on `main` with
