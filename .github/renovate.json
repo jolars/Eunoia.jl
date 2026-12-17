@@ -6,11 +6,6 @@
   "packageRules": [
     {
       "matchManagers": ["julia"],
-      "matchDepNames": ["!Eunoia_jll"],
-      "enabled": false
-    },
-    {
-      "matchManagers": ["julia"],
       "matchDepNames": ["Eunoia_jll"],
       "rangeStrategy": "bump",
       "assignees": ["jolars"],
